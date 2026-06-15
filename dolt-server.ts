@@ -18,7 +18,7 @@ export const DOLT_ROOT = "dolt-repro"
 
 export async function createDoltRepo(): Promise<DoltRepo> {
   const dir = await mkdtemp(join(os.tmpdir(), "dolt-repro-"))
-  await exec("dolt init", { cwd: dir })
+  await exec("dolt init --name test-user --email test@example.com", { cwd: dir })
 
   const port = 3306 + Math.floor(Math.random() * 10000)
   const proc = spawn("dolt", ["sql-server", "--port", String(port), "--host", "127.0.0.1", "--data-dir", dir], {

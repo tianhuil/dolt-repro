@@ -54,7 +54,7 @@ This was the source of the original "208 corrupt JSON rows" false alarm in the i
 
 > Not documented in `tianhuil/dolt-json-bug` — unique to this repro.
 
-With 8 concurrent connections reading 20 iterations each via `Promise.all`:
+With 20 read iterations launched concurrently via `Promise.all`, distributed across a pool of 8 connections (mysql2 serializes queries per connection):
 
 ```
   text() unparseable: 0

@@ -1,0 +1,13 @@
+{
+  "name": "dolt-json-repro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test --timeout 60000"
+  },
+  "dependencies": {
+    "mysql2": "^3.14.1",
+    "p-map": "^7.0.4"
+  }
+}

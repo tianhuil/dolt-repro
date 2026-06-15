@@ -13,7 +13,11 @@ Requires `dolt >= 2.1.7` on `$PATH`.
 
 ## The Three Bugs
 
+> **Cross-reference:** Bugs 1 and 2 are also documented (with deeper root-cause analysis) in [tianhuil/dolt-json-bug](https://github.com/tianhuil/dolt-json-bug). Bug 3 (concurrent-load corruption) is unique to this repro.
+
 ### Bug 1: Dolt corrupts JSON on wire protocol read
+
+> Same bug as [Bug 1](https://github.com/tianhuil/dolt-json-bug#bug-1-json-column-silently-stores-null-for-large-values) in `tianhuil/dolt-json-bug`, detected with the identical `CAST(data_json AS CHAR) IS NULL` SQL. The upstream repo frames it as **silent NULL at storage** (insert-time); this repo frames it as **wire-protocol corruption** (read-time). The README's claim that CAST sometimes throws / sends garbled bytes is anecdotal — the test consistently observes clean NULL (`is_null=1`), matching upstream.
 
 `CAST(data_json AS CHAR)` returns `NULL` for JSON values larger than ~4KB. This is the bug that crashed the pipeline — when drizzle-orm's mysql2 driver reads a `json()` column, Dolt sends garbled bytes and the driver throws.
 
@@ -33,6 +37,8 @@ Sometimes CAST throws instead: `"invalid character 's' after top-level value"` �
 
 ### Bug 2: JSON_VALID false negative on LONGTEXT >2040B
 
+> Same bug as [Bug 2](https://github.com/tianhuil/dolt-json-bug#bug-2-json_valid-returns-0-for-longtext-values--2040-bytes) in `tianhuil/dolt-json-bug`, which attributes the threshold to a 2048-byte internal buffer (2040 usable after JSON wrapping). **Discrepancy:** upstream explicitly tests that the bug does NOT fire when the table has a PRIMARY KEY, but this repo's `repro_test` table has `id INT AUTO_INCREMENT PRIMARY KEY` and the bug still fires at 224KB / 21MB. Unresolved — possibly the PK protection only holds near the 2040B threshold, not at 100KB+ sizes.
+
 `JSON_VALID(data_text)` returns `0` for valid JSON stored in `LONGTEXT` columns when the value exceeds ~2040 bytes. The data is perfectly parseable by `JSON.parse()` in JavaScript.
 
 Test: `JSON_VALID says text() is invalid even though JSON.parse succeeds`
@@ -45,6 +51,8 @@ Test: `JSON_VALID says text() is invalid even though JSON.parse succeeds`
 This was the source of the original "208 corrupt JSON rows" false alarm in the import pipeline.
 
 ### Bug 3: json() loses data under concurrent load
+
+> Not documented in `tianhuil/dolt-json-bug` — unique to this repro.
 
 With 8 concurrent connections reading 20 iterations each via `Promise.all`:
 

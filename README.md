@@ -1,5 +1,7 @@
 # Dolt 2.1.7 JSON Bug — Minimal Reproducible Example
 
+![CI](https://github.com/tianhuil/dolt-repro/actions/workflows/ci.yml/badge.svg)
+
 Demonstrates three Dolt 2.1.7 bugs using `mysql2/promise` and `Promise.all`. A `json()` column and a `text()` column are populated with the same `JSON.stringify()` output; the `text()` column round-trips correctly at all sizes while the `json()` column corrupts or loses data above ~4KB.
 
 ## Quick Start

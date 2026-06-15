@@ -1,5 +1,4 @@
 import { expect, test, beforeAll, afterAll, describe } from "bun:test"
-import pMap from "p-map"
 import mysql from "mysql2/promise"
 import { createDoltRepo, type DoltRepo } from "./dolt-server"
 
@@ -127,8 +126,8 @@ describe("BUG 2: JSON_VALID false negative on LONGTEXT >2040B", () => {
   })
 })
 
-describe("Concurrent reads with p-map: text() vs json()", () => {
-  test("p-map readers: text() always returns parseable data, json() may fail", async () => {
+describe("Concurrent reads with Promise.all: text() vs json()", () => {
+  test("Promise.all readers: text() always returns parseable data, json() may fail", async () => {
     const CONCURRENCY = 8
     const ITERATIONS = 20
 
@@ -146,9 +145,8 @@ describe("Concurrent reads with p-map: text() vs json()", () => {
     let total = 0
 
     try {
-      await pMap(
-        Array.from({ length: ITERATIONS }),
-        async (_, iteration) => {
+      await Promise.all(
+        Array.from({ length: ITERATIONS }, async (_, iteration) => {
           const conn = pool[iteration % CONCURRENCY]!
 
           try {
@@ -177,8 +175,7 @@ describe("Concurrent reads with p-map: text() vs json()", () => {
           } catch {
             jsonCrash++
           }
-        },
-        { concurrency: CONCURRENCY },
+        }),
       )
 
       console.log(`\n  Total reads attempted: ~${ITERATIONS * 3}`)

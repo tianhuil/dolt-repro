@@ -1,6 +1,6 @@
 # Dolt 2.1.7 JSON Bug — Minimal Reproducible Example
 
-Demonstrates three Dolt 2.1.7 bugs using `mysql2/promise` and `p-map`. A `json()` column and a `text()` column are populated with the same `JSON.stringify()` output; the `text()` column round-trips correctly at all sizes while the `json()` column corrupts or loses data above ~4KB.
+Demonstrates three Dolt 2.1.7 bugs using `mysql2/promise` and `Promise.all`. A `json()` column and a `text()` column are populated with the same `JSON.stringify()` output; the `text()` column round-trips correctly at all sizes while the `json()` column corrupts or loses data above ~4KB.
 
 ## Quick Start
 
@@ -46,7 +46,7 @@ This was the source of the original "208 corrupt JSON rows" false alarm in the i
 
 ### Bug 3: json() loses data under concurrent load
 
-With 8 concurrent connections reading 20 iterations each via `p-map`:
+With 8 concurrent connections reading 20 iterations each via `Promise.all`:
 
 ```
   text() unparseable: 0
@@ -63,7 +63,7 @@ With 8 concurrent connections reading 20 iterations each via `p-map`:
 | `BUG 1` | `CAST` and `JSON_VALID` on `json()` column fail for large values |
 | `text() column` | `text()` round-trips all sizes correctly; `JSON.parse()` works |
 | `BUG 2` | `JSON_VALID` on `LONGTEXT` is a false negative for valid JSON |
-| `Concurrent reads` | Under `p-map` load, `text()` survives, `json()` fails |
+| `Concurrent reads` | Under `Promise.all` load, `text()` survives, `json()` fails |
 
 ## The Fix
 

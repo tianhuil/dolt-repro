@@ -7,7 +7,6 @@
     "test": "bun test --timeout 60000"
   },
   "dependencies": {
-    "mysql2": "^3.14.1",
-    "p-map": "^7.0.4"
+    "mysql2": "^3.14.1"
   }
 }

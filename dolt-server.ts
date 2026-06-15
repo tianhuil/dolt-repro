@@ -51,7 +51,6 @@ async function waitForMysql(port: number, timeoutMs: number): Promise<mysql.Conn
         host: "127.0.0.1",
         port,
         user: "root",
-        database: "dolt_repro",
       })
       // Create database if needed
       await conn.query("CREATE DATABASE IF NOT EXISTS dolt_repro")
